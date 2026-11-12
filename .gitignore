@@ -27,3 +27,24 @@
 
 # Ignore synctex generated files
 *.synctex.gz
+
+
+# Ignore Generated TeX stuff
+*.nav
+*.snm
+*.vrb
+*.aux
+*.bbl
+*.bbl-SAVE-ERROR
+*.bcf
+*.bcf-SAVE-ERROR
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.pdf
+*.run.xml
+*.toc
