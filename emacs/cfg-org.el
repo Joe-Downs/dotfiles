@@ -10,7 +10,9 @@
          ("C-c g" . org-agenda)
          )
   :custom
-  ((org-adapt-indentation t)
+  (
+   ;; Uncomment to have org indent lines in accordance with their heading depth
+   ;;(org-adapt-indentation t)
    (org-agenda-current-time-string "<- Now --------")
    (org-agenda-files `("tasks.org"
                        "inbox.org"
