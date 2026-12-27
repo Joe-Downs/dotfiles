@@ -218,6 +218,8 @@
 
 ;;; pdf-tools
 (pdf-loader-install) ; On demand loading, leads to faster startup time
+;; Reload the PDF when it changes on disk (e.g., after `lsp-latex-build')
+(add-hook 'pdf-view-mode-hook #'auto-revert-mode)
 
 ;;; poporg
 (use-package poporg
