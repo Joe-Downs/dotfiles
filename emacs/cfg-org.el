@@ -176,7 +176,12 @@ Other commands, such as `org-roam-node-find', are left alone."
               #'my/org-roam-node-read-plural-args)
   (org-roam-db-autosync-mode)
   ;; If using org-roam-protocol
-  (require 'org-roam-protocol))
+  (require 'org-roam-protocol)
+  ;; helm-mode intercepts completing-read-multiple but loses the crm--collection-fn
+  ;; dynamic binding, producing zero candidates. Bypass Helm for tag commands.
+  (dolist (cmd '(org-roam-tag-add org-roam-tag-remove))
+    (add-to-list 'helm-completing-read-handlers-alist
+                 (cons cmd 'completing-read-default))))
 
 ;; Use a new default template for org-roam-captures. This just gives us the node
 ;; name as the filename, instead of a loooong timestamp. I think my note-taking
