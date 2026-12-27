@@ -95,6 +95,7 @@
      pyvenv
      rainbow-delimiters
      rainbow-identifiers
+     rust-mode
      sideline-lsp
      sql-indent
      toml-mode
