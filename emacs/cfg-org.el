@@ -71,7 +71,12 @@
    (org-outline-path-complete-in-steps nil)
    (org-refile-targets '((org-agenda-files :maxlevel . 2)))
    (org-refile-use-outline-path 'file)
-   ))
+   )
+  :config
+  (with-eval-after-load 'company
+    (advice-add 'company-idle-begin :before-while
+                (lambda (&rest _)
+                  (not (and (derived-mode-p 'org-mode) (org-at-table-p)))))))
 
 ;; Automatically toggle LaTeX fragments in org-mode when cursor is over them
 ;; (use-package org-fragtog
