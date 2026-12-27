@@ -340,7 +340,13 @@
   (setq lsp-log-io nil)
   (setq lsp-restart 'auto-restart)
   ;; (setq lsp-enable-symbol-highlighting nil)
-  ;; (setq lsp-enable-on-type-formatting nil)
+  (setq lsp-enable-on-type-formatting nil)
+  ;; Always ask the server for completions instead of re-filtering a cached
+  ;; list. The cache is keyed on buffer position and only cleared when a
+  ;; candidate is actually inserted, so aborting a popup (e.g. inside
+  ;; \cite{}) leaves a stale list behind that hides keys added to refs.bib
+  ;; later.
+  (setq lsp-completion-no-cache t)
   (setq lsp-eldoc-enable-hover t)
   ;; (setq lsp-signature-auto-activate t)
   ;; (setq lsp-signature-render-documentation nil)
