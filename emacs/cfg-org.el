@@ -80,6 +80,47 @@
 ;; )
 
 ;;; org-roam Customization
+;; Let `org-roam-node-insert' find singular titles from a plural region, e.g.
+;; "Application guardrails" -> "Application Guardrail".
+(defun my/org-roam-singular-forms (text)
+  "Return possible singular forms of TEXT, judging by its last word."
+  (let ((case-fold-search nil))
+    (cl-loop for (suffix . replacements) in '(("ies" "y")
+                                              ("ices" "ix" "ex")
+                                              ("ses" "sis")
+                                              ("ves" "f" "fe")
+                                              ("s" "")
+                                              ("es" ""))
+             when (and (string-suffix-p suffix text)
+                       (not (string-suffix-p "ss" text)))
+             append (mapcar (lambda (r) (concat (string-remove-suffix suffix text) r))
+                            replacements))))
+
+(defun my/org-roam-match-plural (text)
+  "Return TEXT, or a singular form of it if that better matches a node.
+Exact title/alias matches win over partial ones, and TEXT wins over its
+singular forms.  If nothing matches, return TEXT unchanged."
+  (let* ((titles (mapcar (lambda (row) (downcase (or (car row) "")))
+                         (append (org-roam-db-query [:select title :from nodes])
+                                 (org-roam-db-query [:select alias :from aliases]))))
+         (forms (cons text (my/org-roam-singular-forms text))))
+    (or (cl-find-if (lambda (form) (member (downcase form) titles)) forms)
+        (cl-find-if (lambda (form)
+                      (cl-some (lambda (title)
+                                 (string-search (downcase form) title))
+                               titles))
+                    forms)
+        text)))
+
+(defun my/org-roam-node-read-plural-args (args)
+  "Singularize the initial input in ARGS when inserting a link.
+Other commands, such as `org-roam-node-find', are left alone."
+  (if (and (eq this-command 'org-roam-node-insert)
+           (stringp (car args))
+           (not (string-empty-p (car args))))
+      (cons (my/org-roam-match-plural (car args)) (cdr args))
+    args))
+
 ;; Sample Config from the git repo
 (use-package org-roam
   :ensure t
@@ -126,6 +167,8 @@
                                             'face 'org-tag))))
                   (cl-letf (((symbol-function 'window-width) (lambda (&rest _) fw)))
                     (apply orig args)))))
+  (advice-add 'org-roam-node-read :filter-args
+              #'my/org-roam-node-read-plural-args)
   (org-roam-db-autosync-mode)
   ;; If using org-roam-protocol
   (require 'org-roam-protocol))
