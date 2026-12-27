@@ -1,0 +1,5 @@
+# -*- mode: snippet -*-
+# name: \qty{}{}
+# key: qty
+# --
+\qty{$1}{$2} $0
